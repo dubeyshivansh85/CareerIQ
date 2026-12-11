@@ -3,7 +3,7 @@ uvicorn[standard]
 sqlmodel
 python-dotenv
 python-multipart
-psycopg2-binary
+psycopg[binary]
 pdfminer.six
 python-docx
 google-genai
