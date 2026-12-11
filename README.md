@@ -1,51 +1,99 @@
 # CareerIQ — AI Career Intelligence & Pivot Coach
 
-> A unified, profile-driven AI career coaching platform that connects resume analysis, skill-gap detection, personalized learning roadmaps, portfolio projects, mock interviews, and application tracking around a single candidate profile.
+🔗 **[Live Demo](https://careeriq-1.onrender.com)**
 
-**Live Demo:** [https://careeriq-1.onrender.com](https://careeriq-1.onrender.com)
+A full-stack AI career coaching platform that unifies resume parsing, skill-gap analysis, personalized learning roadmaps, portfolio recommendations, mock interviews, and application tracking around a single persistent candidate profile.
 
----
+## Problem
 
-## Core Modules
+Most career tools operate in isolated silos — a resume analyzer doesn't inform interview prep, and portfolio suggestions ignore actual skill gaps. CareerIQ solves this by maintaining a unified candidate profile in SQLite/PostgreSQL so every module adapts to the user's real skills, target role, and job descriptions.
 
-- **Unified Candidate Profile** — Extracts technical skills, role, education, and experience from uploaded resumes (PDF/DOCX/TXT) and keeps every module synchronized.
-- **Career Fit & Skill Gap Analysis** — Compares your resume against target job descriptions to surface matched, missing, and transferable skills with a match score.
-- **Dynamic Learning Roadmap** — Generates 2–7 week study plans calibrated to your daily hours and missing skills, with interactive task tracking.
-- **Portfolio Project Recommendations** — Suggests role-specific projects (AI/ML, Backend, Full-Stack) mapped directly to the skills they prove and gaps they close.
-- **Mock Interview** — Generates role-tailored technical questions and evaluates answers on a 4-pillar rubric (*Technical Accuracy, Relevance, Completeness, Clarity*).
-- **Application Tracker** — Tracks applications, statuses, job descriptions, and URLs, feeding real metrics back into the Dashboard.
+## Setup
 
----
+### Backend
 
-## Tech Stack
-
-- **Frontend:** React, TypeScript, Vite, React Router
-- **Backend:** FastAPI, SQLModel, SQLite / PostgreSQL
-- **AI:** Google Gemini (`google-genai`) with deterministic fallbacks
-
----
-
-## Local Setup
-
-### 1. Backend
 ```bash
 cd backend
 pip install -r requirements.txt
-# Create backend/.env with: GEMINI_API_KEY=your_key_here
-uvicorn app.main:app --reload --port 8000
 ```
 
-### 2. Frontend
+Create `backend/.env` with your Gemini API key:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+### Frontend
+
 ```bash
 cd frontend
 npm install
+```
+
+## Running locally
+
+Start the FastAPI backend:
+
+```bash
+cd backend
+uvicorn app.main:app --reload --port 8000
+```
+
+Start the Vite dev server (proxies `/api/*` to `http://localhost:8000`):
+
+```bash
+cd frontend
 npm run dev
 ```
 
 Open `http://localhost:5173`.
 
----
+## Architecture & Approach
 
-## Deployment
+- **Unified Candidate Profile:** Uploading a resume (`PDF`, `DOCX`, or `TXT`) extracts plain text and technical skills, infers candidate metadata (role, education, experience level, categorized skills), and persists a shared `Profile` record. Running Career Fit Analysis updates the target role, matched/missing/transferable skills, and match percentage across all modules.
+- **Skill Normalization & Transferable Matching:** Normalizes skill aliases (e.g., `sklearn` → `Scikit-Learn`, `k8s` → `Kubernetes`) and maps prerequisite relationships (e.g., `Machine Learning` + `Python` → transferable toward `Deep Learning`).
+- **Dynamic Learning Roadmap:** Generates 2–7 week study plans calibrated to daily study hours (1–6 hrs/day) and missing skills using Google Gemini (`google-genai`), with a deterministic structured fallback when API quota is unavailable.
+- **Role-Adaptive Portfolio & Mock Interviews:** Portfolio recommendations and interview questions dynamically adapt to the candidate's target domain (e.g., AI/ML vs. Backend Engineering) rather than using static defaults. Interview answers are scored on a 4-pillar rubric (*Technical Accuracy*, *Relevance*, *Completeness*, *Clarity*).
+- **Single-Container Production Serving:** A multi-stage `Dockerfile` builds `frontend/dist` and serves both the React SPA and FastAPI `/api` routes from one Uvicorn process (`SERVE_STATIC=true`).
 
-Includes a multi-stage `Dockerfile` that builds the Vite frontend and serves both the static SPA and FastAPI `/api` routes from a single container.
+## Modules
+
+| Module | Purpose |
+|---|---|
+| **Dashboard** | Real-time readiness score, skill match %, application stats, and recent activity |
+| **Career Analysis** | Resume upload + job description skill-gap comparison |
+| **Learning Roadmap** | Customizable 2–7 week curriculum with interactive task progress |
+| **Portfolio Projects** | Role-specific project ideas mapped to skills demonstrated and gaps closed |
+| **Mock Interview** | Role-tailored technical questions with 4-pillar rubric evaluation |
+| **Application Tracker** | CRUD tracker for companies, roles, statuses, job URLs, and descriptions |
+
+## Limitations & future work
+
+- **Single-user mode:** Currently operates with a default `user_id=1` profile without authentication or multi-tenant isolation.
+- **Ephemeral storage on free hosting:** On free container tiers (e.g., Render), local SQLite (`career_iq.db`) resets on redeploys; connecting a managed PostgreSQL `DATABASE_URL` (Neon/Supabase) enables persistent storage.
+- **Gemini free-tier quota:** Heavy usage can hit rate limits (`429 RESOURCE_EXHAUSTED`), automatically falling back to deterministic templates.
+
+## Tech stack
+
+Python, FastAPI, SQLModel, SQLite / PostgreSQL, Google Gemini (`google-genai`), React, TypeScript, Vite, Docker.
+
+## Project structure
+
+```
+├── Dockerfile                   # Multi-stage Node + Python production build
+├── backend/
+│   ├── app/
+│   │   ├── main.py              # FastAPI routes, /api router, SPA static serving
+│   │   ├── models.py            # SQLModel database schemas
+│   │   ├── database.py          # Engine config & SQLite schema migrations
+│   │   ├── gemini_service.py    # google-genai client with model fallbacks
+│   │   └── utils.py             # Resume parsing, skill extraction & comparison
+│   ├── tests/                   # Pytest API & candidate profile integration tests
+│   └── requirements.txt
+└── frontend/
+    ├── src/
+    │   ├── api.ts               # VITE_API_URL helper
+    │   ├── components/          # Sidebar, ResumeUpload, JobForm, AnalysisResult
+    │   └── pages/               # Dashboard, Analysis, Roadmap, Portfolio, Interview, Tracker
+    └── vite.config.ts
+```
