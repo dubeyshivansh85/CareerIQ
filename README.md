@@ -1,6 +1,6 @@
 # CareerIQ — AI Career Intelligence & Pivot Coach
 
-🔗 **[Live Demo](https://careeriq-1.onrender.com)**
+🔗 **[Live Demo](https://careeriq-1-794z.onrender.com)**
 
 A full-stack AI career coaching platform that unifies resume parsing, skill-gap analysis, personalized learning roadmaps, portfolio recommendations, mock interviews, and application tracking around a single persistent candidate profile.
 
@@ -56,6 +56,26 @@ Open `http://localhost:5173`.
 - **Role-Adaptive Portfolio & Mock Interviews:** Portfolio recommendations and interview questions dynamically adapt to the candidate's target domain (e.g., AI/ML vs. Backend Engineering) rather than using static defaults. Interview answers are scored on a 4-pillar rubric (*Technical Accuracy*, *Relevance*, *Completeness*, *Clarity*).
 - **Single-Container Production Serving:** A multi-stage `Dockerfile` builds `frontend/dist` and serves both the React SPA and FastAPI `/api` routes from one Uvicorn process (`SERVE_STATIC=true`).
 
+## Screenshots
+
+### Dashboard
+![Dashboard](screenshots/dashboard.jpg)
+
+### Career Fit & Skill Gap Analysis
+![Career Analysis](screenshots/career-analysis.jpg)
+
+### Adaptive Learning Roadmap
+![Learning Roadmap](screenshots/learning-roadmap.jpg)
+
+### Strategic Portfolio Recommendations
+![Portfolio Projects](screenshots/portfolio-projects.jpg)
+
+### AI Mock Technical Interview
+![Mock Interview](screenshots/mock-interview.jpg)
+
+### Application Tracker
+![Application Tracker](screenshots/application-tracker.jpg)
+
 ## Modules
 
 | Module | Purpose |
@@ -81,6 +101,7 @@ Python, FastAPI, SQLModel, SQLite / PostgreSQL, Google Gemini (`google-genai`), 
 
 ```
 ├── Dockerfile                   # Multi-stage Node + Python production build
+├── screenshots/                 # App UI screenshots
 ├── backend/
 │   ├── app/
 │   │   ├── main.py              # FastAPI routes, /api router, SPA static serving
